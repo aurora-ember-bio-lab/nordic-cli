@@ -1,0 +1,10 @@
+{
+  "name": "nordic-cli",
+  "version": "0.1.0",
+  "description": "CLI adapter for the Nordic local-first research notebook",
+  "bin": { "nordic": "bin/nordic.js" },
+  "scripts": { "test": "node test/core.test.js" },
+  "author": "Aurora Ember Cyber Bio Lab",
+  "license": "MIT",
+  "dependencies": {}
+}
