@@ -111,6 +111,17 @@ async function main() {
       console.log('Still running; check later with the job id above');
       return;
     }
+    case 'buy': {
+      requireToken();
+      const pack = args[0] || 'articles-20';
+      const response = await api('POST', '/api/create-topup-session', { packId: pack });
+      if (!response || !response.url) {
+        console.error('Nordic: checkout failed - ' + (response && response.error || 'no response'));
+        process.exit(1);
+      }
+      console.log('Open this URL to pay:', response.url);
+      return;
+    }
     case 'cache': {
       const slug = args[0] || projects()[0];
       const dir = core.sourcesFolder(ROOT, slug || 'study');
@@ -126,6 +137,7 @@ Usage:
   nordic search "<query>"       Paid literature search (needs NORDIC_TOKEN)
   nordic publish [slug] [fmt]   Submit a publication job (tex|docx|pptx)
   nordic cache [slug]           List cached sources
+  nordic buy [articles-20]      Stripe Checkout for an article pack
 
 Env: NORDIC_VAULT, NORDIC_API, NORDIC_TOKEN`);
   }
