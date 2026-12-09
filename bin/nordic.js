@@ -111,6 +111,38 @@ async function main() {
       console.log('Still running; check later with the job id above');
       return;
     }
+    case 'template': {
+      const action = args[0] || 'list';
+      const free = core.freeTemplates();
+      const premium = core.premiumTemplates();
+      if (action === 'list') {
+        console.log('FREE (bundled, no updates):');
+        for (const t of free) console.log(`  ${t.id}  ${t.name}`);
+        console.log('PREMIUM (1 credit, updated):');
+        for (const t of premium) console.log(`  ${t.id}  ${t.name}`);
+        return;
+      }
+      const id = args[1];
+      if (!id) { console.error('Usage: nordic template new|buy <id>'); process.exit(2); }
+      const target = path.join(ROOT, 'projects', 'notes', `${core.cacheKey(id)}.md`);
+      if (action === 'new') {
+        const template = free.find((t) => t.id === id || t.name === id);
+        if (!template) { console.error('Unknown free template: ' + id); process.exit(1); }
+        writeFile(path.join('projects', 'notes', `${core.cacheKey(id)}.md`), template.body);
+        console.log('Created ' + target);
+        return;
+      }
+      if (action === 'buy') {
+        requireToken();
+        const response = await api('GET', `/api/template-store/${encodeURIComponent(id)}/download`);
+        if (!response || !response.body) { console.error('Purchase failed: ' + (response && response.error || 'no response')); process.exit(1); }
+        writeFile(path.join('projects', 'notes', `${core.cacheKey(id)}.md`), response.body);
+        console.log('Imported ' + target + (response.charged ? ' (1 credit)' : ' (already owned)'));
+        return;
+      }
+      console.error('Unknown action: ' + action);
+      process.exit(2);
+    }
     case 'buy': {
       requireToken();
       const pack = args[0] || 'articles-20';
@@ -137,6 +169,7 @@ Usage:
   nordic search "<query>"       Paid literature search (needs NORDIC_TOKEN)
   nordic publish [slug] [fmt]   Submit a publication job (tex|docx|pptx)
   nordic cache [slug]           List cached sources
+  nordic template list|new|buy  Free bundled templates and paid imports
   nordic buy [articles-20]      Stripe Checkout for an article pack
 
 Env: NORDIC_VAULT, NORDIC_API, NORDIC_TOKEN`);
